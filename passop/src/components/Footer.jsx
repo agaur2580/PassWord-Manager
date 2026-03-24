@@ -1,5 +1,3 @@
-import React from 'react'
-
 const Footer = () => {
     return (
         <div className='bg-slate-800 text-white flex flex-col justify-center items-center  w-full'>
@@ -10,7 +8,7 @@ const Footer = () => {
 
 
             </div>
-            <div className='flex justify-center items-center'>Created By<img className='w-7 mx-2' src="public/heart.png" alt="" /> Aditya Singh </div>
+            <div className='flex justify-center items-center'>Created By<img className='w-7 mx-2' src="/heart.png" alt="" /> Aditya Singh </div>
         </div>
     )
 }

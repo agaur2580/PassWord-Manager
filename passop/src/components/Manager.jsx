@@ -1,4 +1,3 @@
-import React from "react";
 import { useRef, useState, useEffect } from "react";
 
 const Manager = () => {
@@ -10,34 +9,64 @@ const Manager = () => {
 
   const [passwordArray, setPasswordArray] = useState([]);
 
-  const copyText = (Text) => {
-    alert("Copy to ClipBoard")
-    navigator.clipboard.writeText(Text)
-  }
+  const copyText = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      alert("Copied to clipboard");
+    } catch {
+      alert("Unable to copy");
+    }
+  };
 
   useEffect(() => {
-    let passwords = localStorage.getItem("passwords");
-    if (passwords) {
-      setPasswordArray(JSON.parse(passwords));
+    const passwords = localStorage.getItem("passwords");
+    const legacyPasswords = localStorage.getItem("password");
+    const storedPasswords = passwords || legacyPasswords;
+
+    if (storedPasswords) {
+      const parsedPasswords = JSON.parse(storedPasswords);
+      setPasswordArray(parsedPasswords);
+
+      if (!passwords && legacyPasswords) {
+        localStorage.setItem("passwords", JSON.stringify(parsedPasswords));
+      }
     }
   }, []);
 
   const showPassword = () => {
-    passwordRef.current.type = "text";
-    console.log(ref.current.src);
-    if (ref.current.src.includes("/eyecross.png")) {
-      ref.current.src = "/eye.png";
+    if (passwordRef.current.type === "password") {
       passwordRef.current.type = "text";
-    } else {
       ref.current.src = "/eyecross.png";
+    } else {
       passwordRef.current.type = "password";
+      ref.current.src = "/eye.png";
     }
   };
 
+  const normalizeUrl = (value) => {
+    const trimmed = value.trim();
+    if (!trimmed) return "";
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    return `https://${trimmed}`;
+  };
+
   const savePassword = () => {
-    setPasswordArray([...passwordArray, form]);
-    localStorage.setItem("password", JSON.stringify([...passwordArray, form]));
-    console.log([...passwordArray, form]);
+    if (!form.site.trim() || !form.username.trim() || !form.password.trim()) {
+      alert("Please fill all fields");
+      return;
+    }
+
+    const normalizedForm = {
+      ...form,
+      site: normalizeUrl(form.site),
+      username: form.username.trim(),
+      password: form.password.trim(),
+    };
+
+    const updatedPasswords = [...passwordArray, normalizedForm];
+    setPasswordArray(updatedPasswords);
+    localStorage.setItem("passwords", JSON.stringify(updatedPasswords));
+    setform({ site: "", username: "", password: "" });
   };
 
   const handleChange = (e) => {
@@ -68,7 +97,6 @@ const Manager = () => {
             className="rounded-full border border-green-500 w-full p-4 py-1"
             type="text"
             name="site"
-            id=""
             placeholder="Enter Website Url"
           />
 
@@ -79,7 +107,6 @@ const Manager = () => {
               className="rounded-full border border-green-500 w-full p-4 py-1"
               type="text"
               name="username"
-              id=""
               placeholder="Enter Username"
             />
 
@@ -91,7 +118,6 @@ const Manager = () => {
                 className="rounded-full border border-green-500 w-full p-4 py-1"
                 type="password"
                 name="password"
-                id=""
                 placeholder="Enter Password"
               />
               <span
@@ -127,8 +153,8 @@ const Manager = () => {
 
           {passwordArray.length === 0 && <div> No Password to show </div>}
 
-          {passwordArray.length != 0 && (
-            <table class="table-auto w-full overflow-hidden rounded-md ">
+          {passwordArray.length !== 0 && (
+            <table className="table-auto w-full overflow-hidden rounded-md ">
               <thead className="bg-green-800 text-white">
                 <tr>
                   <th className="py-2">Site</th>
@@ -142,17 +168,20 @@ const Manager = () => {
                     <tr key={index}>
                       <td className="py-2 border flex items-center justify-center border-white text-center ">
                        <div className="flex items-center justify-center">
-                        <a href={item.site} target="_blank">
+                        <a href={item.site} target="_blank" rel="noreferrer">
                           {" "}
                          <span> {item.site}</span>
                         </a>
-                        <div className="lordiconcopy size-7 cursor-pointer " onClick={copyText(item.site)}>
+                        <div
+                          className="lordiconcopy size-7 cursor-pointer "
+                          onClick={() => copyText(item.site)}
+                        >
                           <lord-icon
                             style={{
                               width: "25px",
                               height: "25px",
-                              "paddingTop": "3px",
-                              "paddingLeft": "3px",
+                              paddingTop: "3px",
+                              paddingLeft: "3px",
                             }}
                             src="https://cdn.lordicon.com/xuoapdes.json"
                             trigger="hover"
@@ -164,13 +193,16 @@ const Manager = () => {
                          <div className="flex items-center justify-center">
                       <span>{item.username}</span>  
 
-                        <div className="lordiconcopy size-7 cursor-pointer " onClick={copyText(item.username)}>
+                        <div
+                          className="lordiconcopy size-7 cursor-pointer "
+                          onClick={() => copyText(item.username)}
+                        >
                           <lord-icon
                             style={{
                               width: "25px",
                               height: "25px",
-                              "paddingTop": "3px",
-                              "paddingLeft": "3px",
+                              paddingTop: "3px",
+                              paddingLeft: "3px",
                             }}
                             src="https://cdn.lordicon.com/xuoapdes.json"
                             trigger="hover"
@@ -181,14 +213,17 @@ const Manager = () => {
                       <td className="py-2 border border-white text-center">
                       <span>{item.password}</span>  
 
-                        <div className="lordiconcopy size-7 cursor-pointer " onClick={copyText(item.password)}>
+                        <div
+                          className="lordiconcopy size-7 cursor-pointer "
+                          onClick={() => copyText(item.password)}
+                        >
                            <div className="flex items-center justify-center">
                           <lord-icon
                             style={{
                               width: "25px",
                               height: "25px",
-                              "paddingTop": "3px",
-                              "paddingLeft": "3px",
+                              paddingTop: "3px",
+                              paddingLeft: "3px",
                             }}
                             src="https://cdn.lordicon.com/xuoapdes.json"
                             trigger="hover"
